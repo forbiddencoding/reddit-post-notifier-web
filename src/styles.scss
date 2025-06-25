@@ -1,1 +1,157 @@
-/* You can add global styles to this file, and also import other style files */
+@use "sass:map";
+@use '@angular/material' as mat;
+@use "tailwindcss";
+
+@include mat.elevation-classes();
+@include mat.app-background();
+
+@layer tailwind-base, tailwind-utilities;
+
+@layer tailwind-base {
+  /**
+   * This injects Tailwind's base styles and any base styles registered by
+   * plugins.
+   */
+  @tailwind base;
+}
+
+@layer tailwind-utilities {
+  /**
+   * This injects Tailwind's component classes and any component classes
+   * registered by plugins.
+   */
+  @tailwind components;
+
+  /**
+   * This injects Tailwind's utility classes and any utility classes registered
+   * by plugins.
+   */
+  @tailwind utilities;
+}
+
+html {
+  color-scheme: dark;
+  @include mat.theme((
+    color: mat.$violet-palette,
+    typography: Roboto,
+    density: 0
+  ));
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #101111; // default to dark mode background // TODO: check how to use variables here
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+// Custom scrollbar styling
+::-webkit-scrollbar {
+  width: 14px; // Increased from 12px
+  height: 14px; // Increased from 12px
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-clip: content-box;
+  border: 4px solid transparent;
+  border-radius: 8px;
+  transition: background-color 0.3s ease;
+}
+
+
+@media (prefers-color-scheme: light) {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #f9f9f9; // default to light mode background // TODO: check how to use variables here
+  }
+
+  // Light theme scrollbar
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.3);
+    }
+
+    &:active {
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+  }
+}
+
+// Dark theme scrollbar
+@media (prefers-color-scheme: dark) {
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    &:active {
+      background-color: rgba(255, 255, 255, 0.4);
+    }
+  }
+}
+
+// Firefox scrollbar (more limited styling options)
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+
+  @media (prefers-color-scheme: dark) {
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  }
+}
+
+.mat-column-keyword {
+  width: 500px;
+  max-width: 500px;
+}
+
+.mat-column-schedule {
+}
+
+.mat-column-subreddits,
+.mat-column-recipients {
+  width: 160px;
+  max-width: 160px;
+}
+
+.mat-column-actions {
+  width: 120px;
+  max-width: 120px;
+  text-align: center;
+}
+
+@keyframes rotate-out {
+  to {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes rotate-in {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+
+::view-transition-old(count),
+::view-transition-new(count) {
+  animation-duration: 200ms;
+  animation-name: -ua-view-transition-fade-in, rotate-in;
+}
+
+::view-transition-old(count) {
+  animation-name: -ua-view-transition-fade-out, rotate-out;
+}

@@ -1,0 +1,69 @@
+<header class="flex flex-wrap justify-between align-center gap-4">
+  <mat-form-field>
+    <mat-label>Search</mat-label>
+    <input autocomplete="off"
+           matInput
+           (keyup)="filter($event)">
+  </mat-form-field>
+
+  <div class="flex gap-4">
+    <button mat-icon-button type="button" (click)="loadSchedules()">
+      <mat-icon>refresh</mat-icon>
+    </button>
+    <a mat-flat-button routerLink="/new" type="buton">Create Schedule</a>
+  </div>
+</header>
+
+<div class="overflow-x-auto overflow-y-hidden">
+  <table class="w-full" mat-table [dataSource]="dataSource">
+
+    <ng-container matColumnDef="keyword">
+      <th *matHeaderCellDef mat-header-cell>Keyword</th>
+      <td *matCellDef="let schedule" mat-cell>
+        <a [routerLink]="['/schedule', schedule.id]">{{ schedule.keyword }}</a>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="schedule">
+      <th *matHeaderCellDef mat-header-cell>Schedule</th>
+      <td *matCellDef="let schedule" mat-cell>{{ schedule.schedule }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="subreddits">
+      <th *matHeaderCellDef mat-header-cell>Subreddits</th>
+      <td *matCellDef="let schedule" mat-cell>{{ schedule.subreddits.length }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="recipients">
+      <th *matHeaderCellDef mat-header-cell>Recipients</th>
+      <td *matCellDef="let schedule" mat-cell>{{ schedule.recipients.length ?? 0 }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th *matHeaderCellDef mat-header-cell>Actions</th>
+      <td *matCellDef="let schedule" mat-cell>
+        <div class="flex">
+          <button mat-icon-button type="button" [matTooltip]="'Delete'" (click)="deleteSchedule(schedule.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+          <a mat-icon-button type="button" [matTooltip]="'View and edit'" [routerLink]="['/schedule', schedule.id]">
+            <mat-icon>open_in_new</mat-icon>
+          </a>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="displayedColumns()" mat-header-row></tr>
+    <tr *matRowDef="let row; columns: displayedColumns()" mat-row [@listAnimation]></tr>
+
+    <tr *matNoDataRow class="mat-row">
+      <td class="mat-cell" [colSpan]="displayedColumns().length">
+        <div class="flex items-center justify-center space-x-2 p-4">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>No data matching the filter</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+<mat-paginator [pageSizeOptions]="pageSizeOptions()"/>

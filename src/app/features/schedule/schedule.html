@@ -1,0 +1,198 @@
+<form [formGroup]="scheduleForm">
+  <header class="flex flex-row flex-wrap items-center gap-4 mb-8">
+    <div class="flex flex-row items-center gap-4 w-3/5">
+      <a mat-icon-button type="button" [matTooltip]="'Back to Overview'" [routerLink]="['/']">
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+
+      <mat-form-field class="w-[64rem] text-xl pt-4">
+        <mat-label>Keyword</mat-label>
+        <input #keyword
+               formControlName="keyword"
+               matInput
+               required
+               type="text">
+        <mat-hint align="end" class="text-xs">{{ keyword.value.length || 0 }}/120</mat-hint>
+        @if (scheduleForm.controls.keyword.hasError('required')) {
+          <mat-error>Keyword is required</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button type="submit" (click)="submit()">
+        <span>Save</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex flex-row justify-between">
+    <mat-tab-group class="w-3/5">
+      <mat-tab [label]="'Subreddits ('+subreddits.controls.length+'/10)'">
+        <div class="flex flex-col p-4 gap-4" formArrayName="subreddits">
+          @for (sub of subreddits.controls; track sub; let i = $index; let odd = $odd) {
+            <mat-card [@cardAnimation] [formGroupName]="i">
+              <mat-card-content>
+                <div class="flex gap-4">
+                  <mat-form-field class="w-5/6">
+                    <mat-label>Subreddit</mat-label>
+                    <input formControlName="subreddit"
+                           matInput
+                           required
+                           type="text"/>
+                    @if (sub.get('subreddit'); as subredditControl) {
+                      <!--eslint-disable @angular-eslint/template/prefer-control-flow -->
+                      <mat-error
+                        *ngIf="subredditControl.hasError('required') && (subredditControl.touched || subredditControl.dirty)">
+                        Subreddit is required
+                      </mat-error>
+                      <!--eslint-enable @angular-eslint/template/prefer-control-flow-->
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field class="w-1/6">
+                    <mat-label>Sort</mat-label>
+                    <mat-select disableOptionCentering formControlName="sort" required>
+                      <mat-option value="new">New</mat-option>
+                      <mat-option value="hot">Hot</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+
+
+                <div>
+                  <mat-checkbox formControlName="restrictSubreddit"
+                                matTooltip="Will restrict Post to only from this Subreddit"
+                                matTooltipPosition="right">Restrict Subreddit
+                  </mat-checkbox>
+                </div>
+
+                <div>
+                  <mat-checkbox formControlName="includeNSFW"
+                                matTooltip="Will include NSFW Posts, but blurs their Thumbnail"
+                                matTooltipPosition="right">Include NSFW
+                  </mat-checkbox>
+                </div>
+              </mat-card-content>
+              <mat-card-actions class="flex justify-end">
+                <button mat-icon-button matTooltip="Remove Subreddit" type="button" (click)="removeSubreddit(i)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          }
+          <button mat-button type="button" [disabled]="subreddits.length >= service.maxSubreddits"
+                  (click)="addSubreddit()">
+            <mat-icon>add</mat-icon>
+            <span>Add Subreddit</span>
+          </button>
+        </div>
+      </mat-tab>
+      <mat-tab [label]="'Recipients ('+recipients.controls.length+'/10)'">
+        <div class="flex flex-col p-4 gap-4 max-h-[70vh]" formArrayName="recipients">
+          @for (rec of recipients.controls; track rec; let i = $index; let odd = $odd) {
+            <mat-card [@cardAnimation] [formGroupName]="i">
+              <mat-card-content>
+                <mat-form-field class="w-full">
+                  <mat-label>E-Mail Address</mat-label>
+                  <input formControlName="address"
+                         matInput
+                         required
+                         type="email">
+                  @if (rec.get('address'); as addressControl) {
+                    <!--eslint-disable @angular-eslint/template/prefer-control-flow -->
+                    <mat-error
+                      *ngIf="addressControl.hasError('required') && (addressControl.touched || addressControl.dirty)">
+                      Subreddit is required
+                    </mat-error>
+                    <!--eslint-enable @angular-eslint/template/prefer-control-flow-->
+                  }
+                </mat-form-field>
+              </mat-card-content>
+              <mat-card-actions class="flex justify-end">
+                <button mat-icon-button matTooltip="Remove Recipient" type="button" (click)="removeRecipient(i)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </mat-card-actions>
+            </mat-card>
+          }
+          <button mat-button type="button" [disabled]="recipients.length >= service.maxRecipients"
+                  (click)="addRecipient()">
+            <mat-icon>add</mat-icon>
+            <span>Add Recipient</span>
+          </button>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+    <mat-tab-group class="w-[35%]">
+      <mat-tab label="Schedule and Status">
+        <div class="flex flex-col p-4 gap-4">
+          <mat-card>
+            <mat-card-header>
+              <mat-card-title>Cron Schedule</mat-card-title>
+            </mat-card-header>
+            <mat-card-content class="mt-2">
+              <code class="text-xs">
+                <div class="block px-2">┌───────── minute (0 - 59)</div>
+                <div class="block px-2">│ ┌───────── hour (0 - 23)</div>
+                <div class="block px-2">│ │ ┌───────── day of the month (1 - 31)</div>
+                <div class="block px-2">│ │ │ ┌───────── month (1 - 12)</div>
+                <div class="block px-2">│ │ │ │ ┌───────── day of the week (0 - 6) (Sun to Sat)</div>
+                <div class="block px-2">│ │ │ │ │</div>
+                <div class="block px-2">* * * * *</div>
+              </code>
+              <mat-form-field class="w-full">
+                <mat-label>Schedule</mat-label>
+                <input formControlName="schedule"
+                       matInput
+                       required
+                       type="text"
+                       [matAutocomplete]="schedule">
+                <mat-autocomplete #schedule="matAutocomplete">
+                  @for (expression of cronExpressions; track expression) {
+                    <mat-option class="flex align-center" [value]="expression.expression">
+                      <span>{{ expression.expression }}</span> - <small>{{ expression.description }}</small>
+                    </mat-option>
+                  }
+                </mat-autocomplete>
+                @if (scheduleForm.controls.schedule.hasError('required')) {
+                  <mat-error>Schedule is required</mat-error>
+                }
+              </mat-form-field>
+            </mat-card-content>
+          </mat-card>
+
+          @if (data?.id) {
+            @let schedule = data!;
+            <mat-divider/>
+
+            <mat-card>
+              <mat-card-content>
+                <div class="flex justify-between">
+                  <div>Last Run Status:</div>
+                  <div>{{ schedule.lastExecutionStatus }}</div>
+                </div>
+                <div class="flex justify-between">
+                  <div>Schedule Status:</div>
+                  <div>{{ schedule.paused ? 'Paused' : 'Running' }}</div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card>
+              <mat-card-header>
+                <mat-card-title>Upcoming Runs</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <mat-list>
+                  <!--eslint-disable-next-line @angular-eslint/template/cyclomatic-complexity-->
+                  @for (time of schedule.nextActionTimes; track time) {
+                    <mat-list-item>{{ time | date : 'yyyy-MM-dd zzz HH:mm:ss' }}</mat-list-item>
+                  }
+                </mat-list>
+              </mat-card-content>
+            </mat-card>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</form>
