@@ -1,11 +1,19 @@
 <form [formGroup]="scheduleForm">
-  <header class="flex flex-row flex-wrap items-center gap-4 mb-8">
-    <div class="flex flex-row items-center gap-4 w-3/5">
-      <a mat-icon-button type="button" [matTooltip]="'Back to Overview'" [routerLink]="['/']">
-        <mat-icon>arrow_back</mat-icon>
-      </a>
+  <header class="mb-8">
+    <div class="flex flex-col md:flex-row items-center gap-4 w-full xl:w-3/5">
+      <div class="md:hidden mr-auto">
+        <a mat-button type="button" [routerLink]="['/']">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Back to Overview</span>
+        </a>
+      </div>
+      <div class="hidden md:flex">
+        <a mat-icon-button type="button" [matTooltip]="'Back to Overview'" [routerLink]="['/']">
+          <mat-icon>arrow_back</mat-icon>
+        </a>
+      </div>
 
-      <mat-form-field class="w-[64rem] text-xl pt-4">
+      <mat-form-field class="w-full xl:w-[64rem] text-xl pt-4">
         <mat-label>Keyword</mat-label>
         <input #keyword
                formControlName="keyword"
@@ -18,21 +26,21 @@
         }
       </mat-form-field>
 
-      <button mat-flat-button type="submit" (click)="submit()">
+      <button mat-flat-button type="submit" (click)="submit()" class="ml-auto">
         <span>Save</span>
       </button>
     </div>
   </header>
 
   <div class="flex flex-row justify-between">
-    <mat-tab-group class="w-3/5">
+    <mat-tab-group class="w-full xl:w-3/5">
       <mat-tab [label]="'Subreddits ('+subreddits.controls.length+'/10)'">
         <div class="flex flex-col p-4 gap-4" formArrayName="subreddits">
           @for (sub of subreddits.controls; track sub; let i = $index; let odd = $odd) {
             <mat-card [@cardAnimation] [formGroupName]="i">
               <mat-card-content>
-                <div class="flex gap-4">
-                  <mat-form-field class="w-5/6">
+                <div class="flex flex-wrap sm:flex-nowrap gap-4">
+                  <mat-form-field class="w-full sm:w-4/6">
                     <mat-label>Subreddit</mat-label>
                     <input formControlName="subreddit"
                            matInput
@@ -48,7 +56,7 @@
                     }
                   </mat-form-field>
 
-                  <mat-form-field class="w-1/6">
+                  <mat-form-field class="w-full sm:w-2/6">
                     <mat-label>Sort</mat-label>
                     <mat-select disableOptionCentering formControlName="sort" required>
                       <mat-option value="new">New</mat-option>
@@ -121,78 +129,93 @@
           </button>
         </div>
       </mat-tab>
+      @if (isMobile()) {
+        <mat-tab label="Schedule and Status">
+          <ng-container *ngTemplateOutlet="scheduleTab"></ng-container>
+        </mat-tab>
+      }
     </mat-tab-group>
-    <mat-tab-group class="w-[35%]">
-      <mat-tab label="Schedule and Status">
-        <div class="flex flex-col p-4 gap-4">
-          <mat-card>
-            <mat-card-header>
-              <mat-card-title>Cron Schedule</mat-card-title>
-            </mat-card-header>
-            <mat-card-content class="mt-2">
-              <code class="text-xs">
-                <div class="block px-2">┌───────── minute (0 - 59)</div>
-                <div class="block px-2">│ ┌───────── hour (0 - 23)</div>
-                <div class="block px-2">│ │ ┌───────── day of the month (1 - 31)</div>
-                <div class="block px-2">│ │ │ ┌───────── month (1 - 12)</div>
-                <div class="block px-2">│ │ │ │ ┌───────── day of the week (0 - 6) (Sun to Sat)</div>
-                <div class="block px-2">│ │ │ │ │</div>
-                <div class="block px-2">* * * * *</div>
-              </code>
-              <mat-form-field class="w-full">
-                <mat-label>Schedule</mat-label>
-                <input formControlName="schedule"
-                       matInput
-                       required
-                       type="text"
-                       [matAutocomplete]="schedule">
-                <mat-autocomplete #schedule="matAutocomplete">
-                  @for (expression of cronExpressions; track expression) {
-                    <mat-option class="flex align-center" [value]="expression.expression">
-                      <span>{{ expression.expression }}</span> - <small>{{ expression.description }}</small>
-                    </mat-option>
-                  }
-                </mat-autocomplete>
-                @if (scheduleForm.controls.schedule.hasError('required')) {
-                  <mat-error>Schedule is required</mat-error>
-                }
-              </mat-form-field>
-            </mat-card-content>
-          </mat-card>
-
-          @if (data?.id) {
-            @let schedule = data!;
-            <mat-divider/>
-
-            <mat-card>
-              <mat-card-content>
-                <div class="flex justify-between">
-                  <div>Last Run Status:</div>
-                  <div>{{ schedule.lastExecutionStatus }}</div>
-                </div>
-                <div class="flex justify-between">
-                  <div>Schedule Status:</div>
-                  <div>{{ schedule.paused ? 'Paused' : 'Running' }}</div>
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <mat-card>
-              <mat-card-header>
-                <mat-card-title>Upcoming Runs</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <mat-list>
-                  <!--eslint-disable-next-line @angular-eslint/template/cyclomatic-complexity-->
-                  @for (time of schedule.nextActionTimes; track time) {
-                    <mat-list-item>{{ time | date : 'yyyy-MM-dd zzz HH:mm:ss' }}</mat-list-item>
-                  }
-                </mat-list>
-              </mat-card-content>
-            </mat-card>
-          }
-        </div>
-      </mat-tab>
-    </mat-tab-group>
+    @if (!isMobile()) {
+      <mat-tab-group class="w-[35%]">
+        <mat-tab label="Schedule and Status">
+          <ng-container *ngTemplateOutlet="scheduleTab"></ng-container>
+        </mat-tab>
+      </mat-tab-group>
+    }
   </div>
+
+  <ng-template #scheduleTab>
+    <div class="flex flex-col p-4 gap-4">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Cron Schedule</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="mt-2">
+          <div
+            class="bg-[#131b2e] text-[#dbe3f3] font-mono text-xs rounded-lg p-4 overflow-hidden shadow-lg border border-[#3f465b] max-w-full mb-4">
+            <code class="flex flex-col overflow-x-auto whitespace-nowrap">
+              <div class="px-2">┌───────── minute (0 - 59)</div>
+              <div class="px-2">│ ┌───────── hour (0 - 23)</div>
+              <div class="px-2">│ │ ┌───────── day of the month (1 - 31)</div>
+              <div class="px-2">│ │ │ ┌───────── month (1 - 12)</div>
+              <div class="px-2">│ │ │ │ ┌───────── day of the week (0 - 6) (Sun to Sat)</div>
+              <div class="px-2">│ │ │ │ │</div>
+              <div class="px-2">* * * * *</div>
+            </code>
+          </div>
+          <mat-form-field class="w-full">
+            <mat-label>Schedule</mat-label>
+            <input formControlName="schedule"
+                   matInput
+                   required
+                   type="text"
+                   [matAutocomplete]="schedule">
+            <mat-autocomplete #schedule="matAutocomplete">
+              @for (expression of cronExpressions; track expression) {
+                <mat-option class="flex align-center" [value]="expression.expression">
+                  <span>{{ expression.expression }}</span> - <small>{{ expression.description }}</small>
+                </mat-option>
+              }
+            </mat-autocomplete>
+            @if (scheduleForm.controls.schedule.hasError('required')) {
+              <mat-error>Schedule is required</mat-error>
+            }
+          </mat-form-field>
+        </mat-card-content>
+      </mat-card>
+
+      @if (data?.id) {
+        @let schedule = data!;
+        <mat-divider/>
+
+        <mat-card>
+          <mat-card-content>
+            <div class="flex flex-wrap justify-between">
+              <div>Last Run Status:</div>
+              <div>{{ schedule.lastExecutionStatus }}</div>
+            </div>
+            <div class="flex flex-wrap justify-between">
+              <div>Schedule Status:</div>
+              <div>{{ schedule.paused ? 'Paused' : 'Running' }}</div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Upcoming Runs</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-list>
+              <!--eslint-disable-next-line @angular-eslint/template/cyclomatic-complexity-->
+              @for (time of schedule.nextActionTimes; track time) {
+                <mat-list-item>{{ time | date : 'yyyy-MM-dd zzz HH:mm:ss' }}</mat-list-item>
+              }
+            </mat-list>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </ng-template>
+
 </form>

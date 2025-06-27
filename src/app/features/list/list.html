@@ -1,12 +1,12 @@
-<header class="flex flex-wrap justify-between align-center gap-4">
-  <mat-form-field>
+<header class="flex flex-wrap justify-between items-center gap-4 w-full">
+  <mat-form-field class="w-full md:w-sm">
     <mat-label>Search</mat-label>
     <input autocomplete="off"
            matInput
            (keyup)="filter($event)">
   </mat-form-field>
 
-  <div class="flex gap-4">
+  <div class="flex items-center gap-4 mb-6 ml-auto">
     <button mat-icon-button type="button" (click)="loadSchedules()">
       <mat-icon>refresh</mat-icon>
     </button>

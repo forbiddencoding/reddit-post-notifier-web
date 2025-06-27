@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, inject, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal} from '@angular/core';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {MatTab, MatTabGroup} from '@angular/material/tabs';
@@ -11,13 +11,14 @@ import {MatCheckbox} from '@angular/material/checkbox';
 import {MatOption, MatSelect} from '@angular/material/select';
 import {MatCard, MatCardActions, MatCardContent, MatCardHeader, MatCardTitle} from '@angular/material/card';
 import {Schedule, ScheduleService, SnowflakeID} from '../../core/services/schedule';
-import {take} from 'rxjs';
+import {Subject, take, takeUntil} from 'rxjs';
 import {MatDivider} from '@angular/material/divider';
-import {DatePipe, NgIf} from '@angular/common';
+import {DatePipe, NgIf, NgTemplateOutlet} from '@angular/common';
 import {MatList, MatListItem} from '@angular/material/list';
 import {MatAutocomplete, MatAutocompleteTrigger} from '@angular/material/autocomplete';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {animate, query, stagger, style, transition, trigger} from '@angular/animations';
+import {BreakpointObserver, Breakpoints} from '@angular/cdk/layout';
 
 type CronExpressions = {
   expression: string
@@ -55,6 +56,7 @@ type CronExpressions = {
     MatAutocompleteTrigger,
     MatAutocomplete,
     NgIf,
+    NgTemplateOutlet,
   ],
   animations: [
     trigger('cardAnimation', [
@@ -88,7 +90,9 @@ type CronExpressions = {
   templateUrl: './schedule.html',
   styleUrl: './schedule.scss'
 })
-export class ScheduleComponent implements OnInit {
+export class ScheduleComponent implements OnInit, OnDestroy {
+  readonly #destroyed$ = new Subject<void>();
+
   readonly #route = inject(ActivatedRoute)
   readonly #fb = inject(FormBuilder)
   readonly #snackBar = inject(MatSnackBar)
@@ -131,6 +135,21 @@ export class ScheduleComponent implements OnInit {
     }
   ]
 
+  readonly isMobile = signal<boolean>(false)
+
+  constructor() {
+    inject(BreakpointObserver).observe([
+      Breakpoints.Handset,
+      Breakpoints.Tablet,
+    ]).pipe(
+      takeUntil(this.#destroyed$)
+    ).subscribe({
+      next: result => {
+        this.isMobile.set(result.matches)
+      }
+    })
+  }
+
   ngOnInit(): void {
     if (this.data && Object.keys(this.data).length > 0) {
       this.scheduleForm.reset()
@@ -139,6 +158,11 @@ export class ScheduleComponent implements OnInit {
       this.data.recipients.forEach(() => this.addRecipient())
       this.scheduleForm.patchValue(this.data)
     }
+  }
+
+  ngOnDestroy(): void {
+    this.#destroyed$.next()
+    this.#destroyed$.complete()
   }
 
   addSubreddit(): void {

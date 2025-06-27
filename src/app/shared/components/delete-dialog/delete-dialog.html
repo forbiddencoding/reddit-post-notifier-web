@@ -4,6 +4,10 @@
   <p>This action cannot be undone</p>
 </mat-dialog-content>
 <mat-dialog-actions>
-  <button mat-stroked-button type="button" (click)="close()">Cancel</button>
-  <button mat-flat-button type="button" [disabled]="!submitDelay()" [mat-dialog-close]="true">Delete anyways</button>
+  <div class="flex flex-col gap-2 w-full">
+    <button mat-flat-button type="button" [disabled]="!submitDelay()" [mat-dialog-close]="true">
+      Delete anyways
+    </button>
+    <button mat-stroked-button type="button" (click)="close()" class="!ml-0">Cancel</button>
+  </div>
 </mat-dialog-actions>
