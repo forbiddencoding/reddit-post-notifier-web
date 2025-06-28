@@ -1,6 +1,6 @@
 import {ResolveFn, Router} from '@angular/router';
 import {inject} from '@angular/core';
-import {Schedule, ScheduleService} from '../../core/services/schedule';
+import {Schedule, ScheduleService} from '@services/schedule';
 import {catchError, EMPTY, tap} from 'rxjs';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

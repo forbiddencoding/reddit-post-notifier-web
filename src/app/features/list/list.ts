@@ -13,7 +13,7 @@ import {
   MatTable,
   MatTableDataSource
 } from '@angular/material/table';
-import {Schedule, ScheduleService, SnowflakeID} from '../../core/services/schedule';
+import {Schedule, ScheduleService, SnowflakeID} from '@services/schedule';
 import {MatPaginator} from '@angular/material/paginator';
 import {animate, query, stagger, style, transition, trigger} from '@angular/animations';
 import {RouterLink} from '@angular/router';
@@ -22,9 +22,9 @@ import {MatIcon} from '@angular/material/icon';
 import {filter, map, noop, OperatorFunction, Subject, switchMap, take, takeUntil, tap} from 'rxjs';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
-import {DeleteDialog} from '../../shared/components/delete-dialog/delete-dialog';
+import {DeleteDialog} from '@shared/components/delete-dialog/delete-dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatInput, MatSuffix} from '@angular/material/input';
+import {MatInput} from '@angular/material/input';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
 
 @Component({

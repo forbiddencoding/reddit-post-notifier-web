@@ -1,5 +1,5 @@
 import {Routes} from '@angular/router';
-import {scheduleResolver} from './features/schedule/schedule-resolver';
+import {scheduleResolver} from '@features/schedule/schedule-resolver';
 
 export const routes: Routes = [
   {

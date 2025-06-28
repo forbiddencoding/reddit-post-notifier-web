@@ -26,7 +26,7 @@
         }
       </mat-form-field>
 
-      <button mat-flat-button type="submit" (click)="submit()" class="ml-auto">
+      <button class="ml-auto" mat-flat-button type="submit" (click)="submit()">
         <span>Save</span>
       </button>
     </div>
@@ -131,14 +131,14 @@
       </mat-tab>
       @if (isMobile()) {
         <mat-tab label="Schedule and Status">
-          <ng-container *ngTemplateOutlet="scheduleTab"></ng-container>
+          <ng-container *ngTemplateOutlet="scheduleTab" />
         </mat-tab>
       }
     </mat-tab-group>
     @if (!isMobile()) {
       <mat-tab-group class="w-[35%]">
         <mat-tab label="Schedule and Status">
-          <ng-container *ngTemplateOutlet="scheduleTab"></ng-container>
+          <ng-container *ngTemplateOutlet="scheduleTab" />
         </mat-tab>
       </mat-tab-group>
     }
@@ -177,6 +177,7 @@
                 </mat-option>
               }
             </mat-autocomplete>
+            <!--eslint-disable-next-line @angular-eslint/template/cyclomatic-complexity-->
             @if (scheduleForm.controls.schedule.hasError('required')) {
               <mat-error>Schedule is required</mat-error>
             }
@@ -184,6 +185,7 @@
         </mat-card-content>
       </mat-card>
 
+      <!--eslint-disable-next-line @angular-eslint/template/cyclomatic-complexity-->
       @if (data?.id) {
         @let schedule = data!;
         <mat-divider/>

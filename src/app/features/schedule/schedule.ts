@@ -10,7 +10,7 @@ import {FormArray, FormBuilder, ReactiveFormsModule, Validators} from '@angular/
 import {MatCheckbox} from '@angular/material/checkbox';
 import {MatOption, MatSelect} from '@angular/material/select';
 import {MatCard, MatCardActions, MatCardContent, MatCardHeader, MatCardTitle} from '@angular/material/card';
-import {Schedule, ScheduleService, SnowflakeID} from '../../core/services/schedule';
+import {Schedule, ScheduleService, SnowflakeID} from '@services/schedule';
 import {Subject, take, takeUntil} from 'rxjs';
 import {MatDivider} from '@angular/material/divider';
 import {DatePipe, NgIf, NgTemplateOutlet} from '@angular/common';
